@@ -94,6 +94,13 @@ h2{font-size:15px;color:var(--sub);margin:22px 4px 8px;letter-spacing:.04em}
   .big{width:76px;height:76px} .big svg{width:34px;height:34px}
   #gate h1{font-size:44px}
 }
+#play h1{text-align:center}
+.pbtn{width:40px;height:40px;flex:none;border-radius:50%;background:#fff;color:var(--green);display:grid;place-items:center}
+.pbtn svg{width:22px;height:22px}
+.pbtn:disabled{opacity:.5}
+#play main{padding-bottom:40px}
+@media (hover:hover){ .pbtn:hover{background:var(--gold);color:#1c1405} }
+@media (min-width:900px){ .pbtn{width:48px;height:48px} .pbtn svg{width:26px;height:26px} #play main{padding-bottom:60px} }
 </style>
 </head>
 <body>
@@ -118,11 +125,11 @@ h2{font-size:15px;color:var(--sub);margin:22px 4px 8px;letter-spacing:.04em}
   <header>
     <button class="back" id="back" aria-label="목록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h1 id="pt"></h1>
+    <button class="pbtn" id="pp" aria-label="재생"></button>
   </header>
   <main>
     <div class="lines" id="lines"></div>
   </main>
-  <div class="ctl"><button class="big" id="pp" aria-label="재생"></button></div>
 </section>
 
 <audio id="au" preload="auto"></audio>
