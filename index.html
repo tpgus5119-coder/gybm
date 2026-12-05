@@ -128,17 +128,12 @@ $('gf').onsubmit=async e=>{
   $('err').textContent='';
   try{
     const k=await deriveKey(pw); await enter(k);
-    localStorage.setItem('sd_key',btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey('raw',k)))));
   }catch(_){
     $('err').textContent='비밀번호가 틀렸어요';
     $('gf').classList.remove('shake'); void $('gf').offsetWidth; $('gf').classList.add('shake');
   }
 };
-(async()=>{
-  const s=localStorage.getItem('sd_key'); if(!s) return;
-  try{ await enter(await crypto.subtle.importKey('raw',b64(s),'AES-GCM',true,['decrypt'])); }
-  catch(_){ localStorage.removeItem('sd_key'); }
-})();
+localStorage.removeItem('sd_key');   // 들어갈 때마다 비밀번호
 
 const HEARD=JSON.parse(localStorage.getItem('sd_heard')||'{}');
 const heardOf=it=>new Set(HEARD[it.i]||[]);
