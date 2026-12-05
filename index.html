@@ -143,6 +143,14 @@ let KEY=null, ITEMS=[], cur=null, urlCache={};
 const done=new Set(JSON.parse(localStorage.getItem('sd_done')||'[]'));
 const saveDone=()=>localStorage.setItem('sd_done',JSON.stringify([...done]));
 
+/* 한글 자판으로 친 글자 → 영문 자판 글자 (효ㅠㅡ22 → gybm22) */
+const KEYS={'ㄱ':'r','ㄲ':'R','ㄴ':'s','ㄷ':'e','ㄸ':'E','ㄹ':'f','ㅁ':'a','ㅂ':'q','ㅃ':'Q','ㅅ':'t','ㅆ':'T','ㅇ':'d','ㅈ':'w','ㅉ':'W','ㅊ':'c','ㅋ':'z','ㅌ':'x','ㅍ':'v','ㅎ':'g',
+ 'ㅏ':'k','ㅐ':'o','ㅑ':'i','ㅒ':'O','ㅓ':'j','ㅔ':'p','ㅕ':'u','ㅖ':'P','ㅗ':'h','ㅘ':'hk','ㅙ':'ho','ㅚ':'hl','ㅛ':'y','ㅜ':'n','ㅝ':'nj','ㅞ':'np','ㅟ':'nl','ㅠ':'b','ㅡ':'m','ㅢ':'ml','ㅣ':'l',
+ 'ㄳ':'rt','ㄵ':'sw','ㄶ':'sg','ㄺ':'fr','ㄻ':'fa','ㄼ':'fq','ㄽ':'ft','ㄾ':'fx','ㄿ':'fv','ㅀ':'fg','ㅄ':'qt'};
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',JUNG='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',JONG=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+function toKeys(t){ let o=''; for(const ch of t){ const c=ch.charCodeAt(0);
+  if(c>=0xAC00&&c<=0xD7A3){ const k=c-0xAC00; o+=KEYS[CHO[Math.floor(k/588)]]+KEYS[JUNG[Math.floor(k%588/28)]]+(k%28?KEYS[JONG[k%28]]:''); }
+  else o+=KEYS[ch]||ch; } return o; }
 const b64=s=>Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0));
 async function deriveKey(pw){
   const salt=b64(await (await fetch(SALT_URL,{cache:'no-store'})).text());
@@ -159,7 +167,7 @@ async function enter(key){
   $('gate').classList.add('hide'); showList();
 }
 $('gf').onsubmit=async e=>{
-  e.preventDefault(); const pw=$('pw').value.trim(); if(!pw) return;
+  e.preventDefault(); const pw=toKeys($('pw').value.trim()).toLowerCase(); if(!pw) return;
   $('err').textContent='';
   try{
     const k=await deriveKey(pw); await enter(k);
