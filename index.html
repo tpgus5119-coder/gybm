@@ -34,24 +34,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 /* 목록 */
 header{position:sticky;top:0;z-index:5;background:var(--green);color:#fff;padding:14px 18px calc(14px);display:flex;align-items:center;gap:12px}
 header h1{margin:0;font-size:20px;flex:1}
-header .cnt{font-variant-numeric:tabular-nums;font-weight:700;background:rgba(255,255,255,.14);padding:4px 10px;border-radius:99px}
-main{max-width:680px;margin:0 auto;padding:16px 16px 120px}
-.next{width:100%;text-align:left;background:var(--card);border-radius:18px;padding:20px;display:flex;align-items:center;gap:16px;box-shadow:0 2px 10px rgba(20,83,45,.08);margin-bottom:22px}
-.next .t{flex:1}
-.next .t b{display:block;font-size:22px}
-.next .t span{color:var(--sub);font-size:15px}
-.big{width:64px;height:64px;border-radius:50%;background:var(--green2);color:#fff;display:grid;place-items:center;flex:none}
-.big svg{width:28px;height:28px}
-.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:-8px 0 22px}
-.bar i{display:block;height:100%;background:var(--gold);border-radius:99px}
+header.mid h1{text-align:center}
+main{max-width:680px;margin:0 auto;padding:8px 16px 60px}
 h2{font-size:15px;color:var(--sub);margin:22px 4px 8px;letter-spacing:.04em}
 .les{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
 .les .no{width:56px;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{min-width:72px;padding:9px 12px;border-radius:10px;background:var(--card);border:1.5px solid var(--line);font-size:15px;font-weight:500}
-.chip.done{background:var(--mint);border-color:#b9dcc5;color:var(--green)}
-.chip.done::before{content:"✓ ";font-weight:700}
-.chip.now{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
 
 /* 재생 */
 #play header{gap:6px}
@@ -66,15 +55,6 @@ h2{font-size:15px;color:var(--sub);margin:22px 4px 8px;letter-spacing:.04em}
 .ln.nar{background:transparent}
 .ln.nar .v{font-size:16px;color:var(--sub);font-weight:400}
 .ln.cur{background:var(--cur);border-color:var(--gold)}
-.ln.wait{background:#e6f3ea;border-color:var(--green2)}
-.noko .k{display:none}
-.ctl{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
-.ctl .in{max-width:680px;margin:0 auto;display:flex;align-items:center;gap:8px}
-.tg{padding:10px 12px;border-radius:10px;background:var(--bg);font-size:15px;font-weight:500;white-space:nowrap}
-.tg.on{background:var(--green);color:#fff}
-.ctl .big{width:58px;height:58px;margin:0 auto}
-.donebtn{display:block;margin:22px auto 0;padding:14px 28px;border-radius:12px;background:var(--gold);font-weight:700;font-size:17px;color:#1c1405}
-.donebtn.is{background:var(--mint);color:var(--green)}
 .load{padding:40px;text-align:center;color:var(--sub)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 </style>
@@ -91,10 +71,8 @@ h2{font-size:15px;color:var(--sub);margin:22px 4px 8px;letter-spacing:.04em}
 </section>
 
 <section id="list" class="hide">
-  <header><h1>섀도잉</h1><span class="cnt" id="cnt"></span></header>
+  <header class="mid"><h1>섀도잉</h1></header>
   <main>
-    <button class="next" id="next"><div class="t"><b id="nt"></b><span id="np"></span></div><div class="big"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div></button>
-    <div class="bar"><i id="bar"></i></div>
     <div id="books"></div>
   </main>
 </section>
@@ -106,15 +84,7 @@ h2{font-size:15px;color:var(--sub);margin:22px 4px 8px;letter-spacing:.04em}
   </header>
   <main>
     <div class="lines" id="lines"></div>
-    <button class="donebtn" id="done">다 했어요</button>
   </main>
-  <div class="ctl"><div class="in">
-    <button class="tg" id="rep">따라 말하기</button>
-    <button class="tg" id="spd">1배</button>
-    <button class="big" id="pp" aria-label="재생"></button>
-    <button class="tg" id="ko">뜻</button>
-    <button class="tg" id="rst">처음</button>
-  </div></div>
 </section>
 
 <audio id="au" preload="auto"></audio>
@@ -163,19 +133,13 @@ $('gf').onsubmit=async e=>{
 const name=it=>`${it.v}권 ${it.b}과 대화${it.n||''}`;
 function showList(){
   stop(); $('play').classList.add('hide'); $('list').classList.remove('hide');
-  const nx=ITEMS.find(x=>!done.has(x.i))||ITEMS[0];
-  $('cnt').textContent=`${done.size} / ${ITEMS.length}`;
-  $('bar').style.width=(done.size/ITEMS.length*100)+'%';
-  $('nt').textContent=name(nx); $('np').textContent=`책 ${nx.pg}쪽`;
-  $('next').onclick=()=>open(nx);
   let h='';
   for(const v of [1,2]){
     h+=`<h2>${v}권</h2>`;
     const bs=[...new Set(ITEMS.filter(x=>x.v==v).map(x=>x.b))];
     for(const b of bs){
       h+=`<div class="les"><span class="no">${b}과</span><div class="chips">`;
-      for(const it of ITEMS.filter(x=>x.v==v&&x.b==b))
-        h+=`<button class="chip${done.has(it.i)?' done':''}${it===nx?' now':''}" data-i="${it.i}">대화${it.n||''}</button>`;
+      for(const it of ITEMS.filter(x=>x.v==v&&x.b==b)) h+=`<button class="chip" data-i="${it.i}">대화${it.n||''}</button>`;
       h+='</div></div>';
     }
   }
@@ -186,60 +150,36 @@ function showList(){
 $('back').onclick=()=>{history.state&&history.state.p?history.back():showList()};
 window.onpopstate=()=>{ if(!$('play').classList.contains('hide')) showList(); };
 
-/* 재생 */
-const au=$('au'); let rep=false, rate=1, waitT=null, idx=-1, ko=localStorage.getItem('sd_ko')!=='0';
-const RATES=[1,0.8,0.6];
-function setPP(){ $('pp').innerHTML=au.paused&&!waitT?PLAY:PAUSE; }
-function stop(){ au.pause(); clearTimeout(waitT); waitT=null; }
+/* 누른 문장만 재생 */
+const au=$('au'); let endAt=null, on=-1;
+function stop(){ au.pause(); endAt=null; mark(-1); }
+function mark(i){ on=i; document.querySelectorAll('#lines .ln').forEach((b,j)=>b.classList.toggle('cur',j===i)); }
 async function open(it){
-  cur=it; idx=-1; stop();
+  cur=it; stop();
   history.pushState({p:1},'');
   $('list').classList.add('hide'); $('play').classList.remove('hide');
   $('pt').innerHTML=`${name(it)}<small>책 ${it.pg}쪽</small>`;
   const L=it.L;
   $('lines').innerHTML=L.map((l,i)=>`<button class="ln${l.p?'':' nar'}" data-i="${i}">${l.p?`<div class="sp">${l.p}</div>`:''}<div class="v">${l.v}</div>${l.k?`<div class="k">${l.k}</div>`:''}</button>`).join('');
-  $('lines').classList.toggle('noko',!ko);
-  $('lines').querySelectorAll('.ln').forEach(b=>b.onclick=()=>{ clearTimeout(waitT); waitT=null; au.currentTime=L[+b.dataset.i].s; idx=+b.dataset.i; au.play(); });
-  $('done').classList.toggle('is',done.has(it.i)); $('done').textContent=done.has(it.i)?'✓ 했어요':'다 했어요';
+  $('lines').querySelectorAll('.ln').forEach(b=>b.onclick=()=>playLine(+b.dataset.i));
   window.scrollTo(0,0);
-  au.removeAttribute('src'); setPP();
+  au.removeAttribute('src');
   if(!urlCache[it.i]){
-    $('pp').disabled=true;
     const raw=await dec(`a/${String(it.i).padStart(2,'0')}.bin`);
     urlCache[it.i]=URL.createObjectURL(new Blob([raw],{type:'audio/mp4'}));
-    $('pp').disabled=false;
   }
   if(cur!==it) return;
-  au.src=urlCache[it.i]; au.playbackRate=rate;
+  au.src=urlCache[it.i];
 }
-function mark(i,cls){
-  $('lines').querySelectorAll('.ln').forEach((b,j)=>{ b.classList.toggle('cur',j===i&&cls==='cur'); b.classList.toggle('wait',j===i&&cls==='wait'); });
-  const el=$('lines').children[i]; if(el){ const r=el.getBoundingClientRect(); if(r.top<80||r.bottom>innerHeight-110) el.scrollIntoView({block:'center',behavior:'smooth'}); }
+function playLine(i){
+  if(!au.src) return;
+  const l=cur.L[i];
+  if(on===i&&!au.paused){ stop(); return; }
+  const nx=cur.L[i+1]; au.currentTime=Math.max(0,l.s-0.05); endAt=nx?Math.min(l.e+0.15,nx.s):l.e+0.3; mark(i); au.play().then(tick);
 }
-au.ontimeupdate=()=>{
-  if(!cur) return; const t=au.currentTime, L=cur.L;
-  let i=L.findIndex((l,j)=>t>=l.s-0.05&&(j==L.length-1||t<L[j+1].s-0.05));
-  if(rep&&idx>=0&&L[idx].p&&t>=L[idx].e-0.05&&!waitT){
-    au.pause(); mark(idx,'wait');
-    const ms=((L[idx].e-L[idx].s)*1.2/rate+0.8)*1000, j=idx;
-    waitT=setTimeout(()=>{ waitT=null; if(j+1<L.length){ idx=j+1; mark(idx,'cur'); au.currentTime=L[idx].s; au.play(); } else mark(-1); setPP(); },ms);
-    setPP(); return;
-  }
-  if(i>=0&&i!==idx){ idx=i; mark(i,'cur'); }
-};
-au.onplay=au.onpause=setPP;
-au.onended=()=>{ idx=-1; mark(-1); setPP(); };
-$('pp').onclick=()=>{
-  if(waitT){ clearTimeout(waitT); waitT=null; setPP(); return; }
-  if(au.paused){ if(au.ended) au.currentTime=0; au.play(); } else au.pause();
-};
-$('rst').onclick=()=>{ clearTimeout(waitT); waitT=null; idx=-1; au.currentTime=0; au.play(); };
-$('rep').onclick=()=>{ rep=!rep; $('rep').classList.toggle('on',rep); };
-$('spd').onclick=()=>{ rate=RATES[(RATES.indexOf(rate)+1)%RATES.length]; au.playbackRate=rate; $('spd').textContent=rate+'배'; $('spd').classList.toggle('on',rate!==1); };
-$('ko').classList.toggle('on',ko);
-$('ko').onclick=()=>{ ko=!ko; localStorage.setItem('sd_ko',ko?'1':'0'); $('ko').classList.toggle('on',ko); $('lines').classList.toggle('noko',!ko); };
-$('done').onclick=()=>{ if(done.has(cur.i)) done.delete(cur.i); else done.add(cur.i); saveDone(); $('done').classList.toggle('is',done.has(cur.i)); $('done').textContent=done.has(cur.i)?'✓ 했어요':'다 했어요'; };
-setPP();
+let tk=null;
+function tick(){ clearInterval(tk); tk=setInterval(()=>{ if(endAt===null||au.paused){ clearInterval(tk); return; } if(au.currentTime>=endAt-0.03){ clearInterval(tk); stop(); } },15); }
+au.onended=()=>stop();
 </script>
 </body>
 </html>
