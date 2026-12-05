@@ -65,6 +65,7 @@ h2{font-size:15px;color:var(--sub);margin:22px 4px 8px;letter-spacing:.04em}
 .ln.heard.cur{background:var(--cur);border-color:var(--gold)}
 .chip.full{background:#cdecd6;border-color:#9fd5b0}
 .chip.half{background:#ecf8ef;border-color:#cdecd6}
+.ln{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -142,6 +143,7 @@ $('gf').onsubmit=async e=>{
 const HEARD=JSON.parse(localStorage.getItem('sd_heard')||'{}');
 const heardOf=it=>new Set(HEARD[it.i]||[]);
 function addHeard(it,k){ const h=heardOf(it); h.add(k); HEARD[it.i]=[...h]; localStorage.setItem('sd_heard',JSON.stringify(HEARD)); }
+function delHeard(it,k){ const h=heardOf(it); h.delete(k); HEARD[it.i]=[...h]; localStorage.setItem('sd_heard',JSON.stringify(HEARD)); }
 function chipCls(it){ const n=heardOf(it).size, t=it.L.length; return n>=t?' full':(n*2>=t?' half':''); }
 const name=it=>`${it.v}권 ${it.b}과 대화${it.n||''}`;
 function showList(){
@@ -196,7 +198,15 @@ async function open(it){
   const L=it.L;
   const hd=heardOf(it);
   $('lines').innerHTML=L.map((l,i)=>`<button class="ln${hd.has(i)?' heard':''}" data-i="${i}">${l.p?`<div class="sp">${l.p}</div>`:''}<div class="v">${l.v}</div>${l.k?`<div class="k">${l.k}</div>`:''}</button>`).join('');
-  $('lines').querySelectorAll('.ln').forEach(b=>b.onclick=()=>{ const i=+b.dataset.i; addHeard(cur,i); b.classList.add('heard'); if(on===i&&!au.paused&&q.length===1){ stop(); return; } stop(); run([i]); });
+  $('lines').querySelectorAll('.ln').forEach(b=>{
+    let t=null, longed=false;
+    const clear=()=>{ clearTimeout(t); t=null; };
+    b.addEventListener('pointerdown',()=>{ longed=false; if(!b.classList.contains('heard')) return;
+      t=setTimeout(()=>{ longed=true; t=null; const i=+b.dataset.i; delHeard(cur,i); b.classList.remove('heard'); if(on===i) stop(); if(navigator.vibrate) navigator.vibrate(30); },600); });
+    ['pointerup','pointerleave','pointercancel'].forEach(e=>b.addEventListener(e,clear));
+    b.addEventListener('contextmenu',e=>e.preventDefault());
+    b.onclick=()=>{ if(longed){ longed=false; return; } const i=+b.dataset.i; addHeard(cur,i); b.classList.add('heard'); if(on===i&&!au.paused&&q.length===1){ stop(); return; } stop(); run([i]); };
+  });
   window.scrollTo(0,0);
   au.removeAttribute('src'); $('pp').disabled=true;
   if(!urlCache[it.i]){
